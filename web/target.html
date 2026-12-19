@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Raycast tester</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="target.css">
+  <script defer src="target.js"></script>
+</head>
+<body hidden>
+  <svg id="sight" aria-hidden="true" width="100%" height="100%">
+    <line id="beam" x2="50%" y2="50%" />
+    <circle cx="50%" cy="50%" r="6" class="ring" />
+    <circle cx="50%" cy="50%" r="2" />
+  </svg>
+  <aside>
+    <header>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/>
+        <path d="M12 1v5m0 12v5M1 12h5m12 0h5"/>
+      </svg>
+      <h1 data-label="title"></h1>
+      <code id="command"></code>
+      <kbd id="toggleKey" hidden></kbd>
+    </header>
+    <div class="summary"><strong id="kind"></strong><span id="distance"></span></div>
+    <p id="problem" hidden></p>
+    <section id="object" hidden>
+      <h2 data-label="model"></h2>
+      <code id="model"></code>
+      <dl>
+        <div hidden><dt data-label="player"></dt><dd id="player"></dd></div>
+        <div><dt data-label="entity"></dt><dd id="entity"></dd></div>
+        <div><dt data-label="key"></dt><dd id="key"></dd></div>
+        <div><dt data-label="hash"></dt><dd id="hash"></dd></div>
+        <div hidden><dt data-label="tint"></dt><dd id="tint"></dd></div>
+        <div hidden><dt data-label="parent"></dt><dd id="parent"></dd></div>
+        <div hidden><dt data-label="doorId"></dt><dd id="doorId"></dd></div>
+        <div hidden><dt data-label="mechanism"></dt><dd id="mechanism"></dd></div>
+      </dl>
+    </section>
+    <section id="points" hidden>
+      <h2 data-label="hit"></h2>
+      <code id="hit"></code>
+      <div id="objectPosition">
+        <h2 data-label="origin"></h2>
+        <code id="origin"></code>
+      </div>
+    </section>
+    <section id="editor" hidden>
+      <h2 data-label="clipboard"></h2>
+      <code id="clipboard"></code>
+      <div id="shortcuts">
+        <div><kbd id="copyKey"></kbd><span data-label="copy"></span></div>
+        <div><kbd id="placeKey"></kbd><span data-label="place"></span></div>
+        <div><kbd id="clearKey"></kbd><span data-label="clear"></span></div>
+        <div><kbd id="interactKey"></kbd><span id="action"></span></div>
+        <div><kbd id="tintDownKey"></kbd><span data-label="tintDown"></span></div>
+        <div><kbd id="tintUpKey"></kbd><span data-label="tintUp"></span></div>
+        <div><kbd id="tintResetKey"></kbd><span data-label="tintReset"></span></div>
+        <div><kbd id="scanKey"></kbd><span data-label="scan"></span></div>
+        <div><kbd id="buildingKey"></kbd><span data-label="building"></span></div>
+        <div><kbd id="swingKey"></kbd><span data-label="swing"></span></div>
+      </div>
+      <p id="result" role="status" hidden></p>
+    </section>
+    <section id="boards" hidden>
+      <h2 data-label="scan"></h2>
+      <dl id="nearby"></dl>
+    </section>
+    <footer>
+      <dl>
+        <div><dt data-label="head"></dt><dd id="head"></dd></div>
+        <div><dt data-label="status"></dt><dd id="status"></dd></div>
+      </dl>
+      <div id="settings"></div>
+    </footer>
+  </aside>
+</body>
+</html>

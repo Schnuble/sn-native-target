@@ -1,0 +1,20 @@
+{
+  "name": "sn-native-target",
+  "title": "VI:MP Raycast Tester",
+  "version": "1.0.0",
+  "kind": "server",
+  "summary": "Inspect entities with a 150 m raycast, copy and place props, and test tints, vehicle locks, doors and windows with a live debug panel.",
+  "authors": [
+    "Schnuble"
+  ],
+  "license": "GPL-3.0-only",
+  "dependencies": [],
+  "tags": [
+    "raycast",
+    "debug",
+    "development",
+    "props",
+    "mapping"
+  ],
+  "homepage": "https://github.com/Schnuble/sn-native-target"
+}
