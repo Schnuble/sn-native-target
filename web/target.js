@@ -1,126 +1,159 @@
 'use strict'
 
 const byId = id => document.getElementById(id)
+const footer = document.querySelector('footer')
 const beam = byId('beam')
-let labels
-let resultTimer
-const text = (id, value) => {
-  const node = byId(id)
-  const next = String(value ?? '—')
-  if (node.textContent !== next) node.textContent = next
+const trail = byId('trail')
+const details = byId('details')
+const feedback = byId('feedback')
+const money = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0})
+const metres = value => value.toFixed(2) + ' m'
+let labels, keys, range, sample, clipKind, feedbackTimer
+let previousActions = ''
+
+function write(el, value) {
+  const next = value == null ? '' : String(value)
+  if (el.textContent !== next) el.textContent = next
 }
 
-function theme(accent) {
-  if (/^#[0-9a-f]{6}$/i.test(accent)) document.body.style.setProperty('--accent', accent)
-  else document.body.style.removeProperty('--accent')
+function row(container, label, value, strong = false) {
+  const term = document.createElement('dt')
+  const description = document.createElement('dd')
+  term.classList.toggle('strong', strong)
+  write(term, label)
+  write(description, value)
+  container.append(term, description)
+  return description
+}
+
+// Keep the small, frequently updated data grid mounted between samples.
+const fields = new Map()
+function detail(name, value, strong = false) {
+  if (!fields.has(name)) fields.set(name, row(details, labels[name], '', strong))
+  const el = fields.get(name)
+  el.hidden = el.previousElementSibling.hidden = value == null
+  write(el, value)
+}
+
+function shortcut(action) {
+  const key = keys[action]
+  return key && (labels.keys[key] || key)
+}
+
+function actions(info) {
+  const items = []
+  function add(action, label = action, primary = false) {
+    const key = shortcut(action)
+    if (key && labels[label]) items.push([key, labels[label], primary])
+  }
+  if (info.buildingAction) add('building', info.buildingAction, !info.swingAction)
+  if (info.swingAction) add('swing', info.swingAction, true)
+  if (info.entity && info.kind !== 'gone') add('copy')
+  if (!byId('clip').hidden) {
+    if (info.hit && info.kind !== 'self' && !['player', 'npc'].includes(clipKind)) add('place', 'place', true)
+    add('clear')
+  }
+  if (!info.buildingAction && !['protected', 'noAction'].includes(info.action)) {
+    if (info.kind !== 'probableDoor' || ['remove', 'passage', 'closePassage'].includes(info.action)) {
+      add('interact', info.action)
+    }
+  }
+  if (info.tint != null) {
+    const tints = [shortcut('tintDown'), shortcut('tintUp')].filter(Boolean)
+    if (tints.length) items.push([tints.join(' / '), labels.tint])
+    if (info.canResetTint) add('tintReset')
+  }
+  if (!byId('boards').hidden) add('scan')
+  const signature = JSON.stringify(items)
+  if (signature === previousActions) return
+  previousActions = signature
+  footer.replaceChildren()
+  footer.hidden = !items.length
+  for (const [key, label, primary = false] of items) {
+    const item = document.createElement('span')
+    const cap = document.createElement('kbd')
+    item.classList.toggle('primary', primary)
+    write(cap, key)
+    item.append(cap, label)
+    footer.append(item)
+  }
+}
+
+function render(info) {
+  sample = info
+  write(byId('kind'), labels.kinds[info.kind] || labels.unknown)
+  write(byId('distance'), Number.isFinite(info.distance) ? metres(info.distance) : labels.range + ' ' + range + ' m')
+  const model = info.model || (info.key ? labels.unnamed : '')
+  byId('model').hidden = !model
+  write(byId('model'), model)
+  byId('problem').hidden = !info.problem
+  write(byId('problem'), info.problem)
+  const cash = info.cash
+  detail('player', info.player, true)
+  detail('mechanism', info.mechanism, true)
+  detail('cash', cash && (cash.amount != null ? money.format(cash.amount) : labels.cashStates[cash.status]), true)
+  detail('looted', cash?.looted == null ? null : cash.looted ? labels.yes : labels.no)
+  for (const key of ['doorId', 'key', 'hash', 'entity', 'networkId', 'parent', 'tint', 'origin', 'hit']) detail(key, info[key])
+  details.hidden = !details.querySelector('dd:not([hidden])')
+  actions(info)
 }
 
 function clipboard(data) {
-  const tint = Number.isInteger(data.clipTint) ? ' · ' + labels.tint + ' ' + data.clipTint : ''
-  text('clipboard', (data.clipboard || '—') + tint)
-}
-
-function shortcut(action, key) {
-  const node = byId(action + 'Key')
-  const enabled = typeof key === 'string' && key.length > 0
-  const container = action === 'toggle' ? node : node.parentElement
-  container.hidden = !enabled
-  node.textContent = enabled ? (labels.keys?.[key.toUpperCase()] ?? key) : ''
+  const el = byId('clip')
+  el.replaceChildren()
+  el.hidden = !data.clipboard
+  clipKind = data.clipKind
+  if (data.clipboard) row(el, labels.clipboard, data.clipboard + (data.clipTint == null ? '' : ' · ' + labels.tint + ' ' + data.clipTint))
 }
 
 function boards(rows) {
-  byId('boards').hidden = !rows?.length
-  const list = byId('nearby')
-  list.replaceChildren()
-  for (const row of rows || []) {
-    const line = document.createElement('div')
-    const name = document.createElement('dt')
-    const state = document.createElement('dd')
-    name.textContent = row.name
-    state.textContent = (row.present ? labels.verified : labels.catalog) + ' · ' + row.distance.toFixed(1) + ' m'
-    if (row.present) state.className = 'verified'
-    line.append(name, state)
-    list.append(line)
-  }
-}
-
-function render(info, hasHead) {
-  const { kind, entity, status, ms } = info
-  text('kind', labels.kinds[kind] ?? labels.unknown)
-  text('action', labels[info.action] ?? labels.remove)
-  const error = ['failure', 'unavailable', 'timeout', 'invalid'].includes(kind)
-  byId('kind').dataset.tone = error ? 'error' : kind === 'probableDoor' ? 'hint'
-    : ['none', 'pending', 'noPed', 'gone'].includes(kind) ? 'empty' : 'hit'
-  text('distance', Number.isFinite(info.distance) ? info.distance.toFixed(2) + ' m' : '')
-  byId('problem').hidden = !info.problem
-  text('problem', info.problem)
-  byId('object').hidden = !entity || kind === 'gone'
-  text('model', info.model || labels.unnamed)
-  byId('player').parentElement.hidden = !info.player
-  text('player', info.player)
-  text('entity', entity)
-  text('key', info.key)
-  text('hash', info.hash)
-  for (const id of ['tint', 'parent', 'doorId', 'mechanism']) {
-    byId(id).parentElement.hidden = info[id] == null
-    text(id, info[id])
-  }
-  byId('points').hidden = !info.hit
-  text('hit', info.hit)
-  byId('objectPosition').hidden = !info.origin
-  text('origin', info.origin)
-  text('head', !hasHead ? labels.invisible : info.bone == null ? labels.estimated : labels.bone + ' ' + info.bone)
-  text('status', (status ?? '—') + (ms == null ? '' : '  ·  ' + ms + ' ms'))
+  const el = byId('boards')
+  el.replaceChildren()
+  el.hidden = !rows?.length
+  for (const item of rows || []) row(el, (item.present ? labels.verified : labels.catalog) + ' ' + metres(item.distance), item.name)
 }
 
 window.addEventListener('message', ({data}) => {
   if (data?.type === 'target:hide') {
     document.body.hidden = true
     labels = null
-  } else if (data?.type === 'target:theme') {
-    theme(data.accent)
-  } else if (data?.type === 'target:layout') {
-    document.body.classList.toggle('reserve', !!data.reserve)
+    clearTimeout(feedbackTimer)
   } else if (data?.type === 'target:show') {
     labels = data.labels
-    theme(data.accent)
-    document.body.classList.toggle('reserve', !!data.reserve)
-    for (const el of document.querySelectorAll('[data-label]')) el.textContent = labels[el.dataset.label]
-    byId('editor').hidden = !data.keys
-    for (const action of ['toggle', 'copy', 'place', 'clear', 'interact', 'tintDown', 'tintUp', 'tintReset', 'scan', 'building', 'swing']) {
-      shortcut(action, data.keys?.[action])
-    }
+    keys = data.keys
+    range = data.range
+    write(byId('title'), labels.title)
+    write(byId('toggle'), shortcut('toggle') || '/' + data.command)
+    fields.clear()
+    details.replaceChildren()
+    feedback.hidden = true
+    trail.style.display = 'none'
     clipboard(data)
     boards(false)
-    byId('result').hidden = true
-    text('command', '/' + data.command)
-    const client = data.doorBridge ? labels.nativeDoors : labels.standard
-    text('settings', data.range + ' m · Flags ' + data.flags + ' · ' + labels.options + ' ' + data.options + ' · ' + client)
-    render({kind:'pending'}, false)
-    beam.style.display = 'none'
+    render({kind: 'pending'})
     document.body.hidden = false
-  } else if (data?.type === 'target:scan' && labels) {
-    boards(data.rows)
-  } else if (data?.type === 'target:checking' && labels) {
-    clearTimeout(resultTimer)
-    text('result', data.message)
-    byId('result').dataset.tone = 'pending'
-    byId('result').hidden = false
-  } else if (data?.type === 'target:edit' && labels) {
-    clipboard(data)
-    text('result', data.message)
-    byId('result').dataset.tone = data.ok ? 'success' : 'error'
-    byId('result').hidden = false
-    clearTimeout(resultTimer)
-    resultTimer = setTimeout(() => { byId('result').hidden = true }, 2700)
-  } else if (data?.type === 'target:frame' && labels) {
+  } else if (!labels) {
+    return
+  } else if (data?.type === 'target:frame') {
     const visible = Number.isFinite(data.x) && Number.isFinite(data.y)
     if (visible) {
       beam.setAttribute('x1', data.x / 100 + '%')
       beam.setAttribute('y1', data.y / 100 + '%')
     }
-    beam.style.display = visible ? '' : 'none'
-    if (data.info) render(data.info, visible)
+    trail.style.display = visible ? '' : 'none'
+    if (data.info) render(data.info)
+  } else if (data?.type === 'target:scan') {
+    boards(data.rows)
+    actions(sample)
+  } else if (data?.type === 'target:checking' || data?.type === 'target:edit') {
+    clearTimeout(feedbackTimer)
+    if (data.type === 'target:edit') {
+      clipboard(data)
+      actions(sample)
+      feedbackTimer = setTimeout(() => { feedback.hidden = true }, 2700)
+    }
+    write(feedback, data.message)
+    feedback.hidden = false
   }
 })
 

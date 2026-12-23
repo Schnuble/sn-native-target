@@ -1,9 +1,9 @@
 {
   "name": "sn-native-target",
   "title": "VI:MP Raycast Tester",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "kind": "server",
-  "summary": "Inspect entities with a 150 m raycast, copy and place props, and test tints, vehicle locks, doors and windows with a live debug panel.",
+  "summary": "Inspect players, peds, vehicles and props, read cash overrides, test building doors and place local copies with a standalone raycast panel.",
   "authors": [
     "Schnuble"
   ],

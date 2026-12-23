@@ -13,6 +13,7 @@ end
 function T.actionLabel(state, info)
     if info.kind == 'npc' or info.kind == 'player' then return 'protected' end
     if not info.entity or info.kind == 'gone' then return 'noAction' end
+    if IsEntityAttached and IsEntityAttached(info.entity) then return 'protected' end
     if state.placed[info.entity] then return 'remove' end
     if isDoor(info.kind) then
         if not VimpBuildingDoor then return state.doors[info.entity] and 'closePassage' or 'passage' end
@@ -23,7 +24,11 @@ function T.actionLabel(state, info)
         local lock = GetVehicleDoorLockStatus and GetVehicleDoorLockStatus(info.entity)
         return (lock == 0 or lock == 1) and 'lock' or 'unlock'
     end
-    return 'remove'
+    if not IsEntityAnObject(info.entity) then return 'protected' end
+    if IsEntityAMissionEntity and IsEntityAMissionEntity(info.entity) then
+        return cfg.RemoveScriptProps and 'remove' or 'protected'
+    end
+    return 'hideObject'
 end
 
 function T.capture(e)

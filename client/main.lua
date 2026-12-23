@@ -23,15 +23,15 @@ end
 
 local function show(state)
     SendNUIMessage({
-        type='target:show', labels=T.Labels(), accent=T.accent and T.accent() or cfg.Accent or false,
-        range=cfg.Distance, command=cfg.Command, flags=cfg.Flags, options=cfg.Options,
+        type='target:show', labels=T.Labels(), range=cfg.Distance, command=cfg.Command,
         keys=cfg.Keys, clipboard=state.clip and state.clip.label, clipTint=state.clip and state.clip.tint,
-        reserve=T.reserveEdge and T.reserveEdge() or false, doorBridge=type(VimpBuildingDoor)=='function'
+        clipKind=state.clip and state.clip.kind
     })
     state.nextProbe, state.x, state.y, state.scanning = 0, nil, nil, nil
 end
 
 local function hide()
+    T.highlight()
     SendNUIMessage({type='target:hide'})
 end
 
@@ -39,7 +39,14 @@ local function panel(state, now)
     local sample = state.sample or {kind='pending', status=1}
     local info = sample.entity and T.describe(sample.entity, now) or {kind=sample.kind}
     if info.entity and info.kind ~= 'gone' then T.describeBuilding(state, info) end
+    if info.kind == 'prop' then T.describeCash(state, info) end
+    T.highlight(info.kind ~= 'gone' and info.entity or nil)
     info.action = T.actionLabel(state, info)
+    if info.entity then
+        info.canResetTint = state.tints[info.entity] ~= nil
+        info.entity = tostring(info.entity)
+    end
+    if info.parent then info.parent = tostring(info.parent) end
     info.hit, info.distance = sample.hit, sample.distance
     info.status, info.ms, info.bone = sample.status, sample.ms, state.bone
     return info
@@ -59,6 +66,7 @@ local function tick(state, now)
         show(state)
     end
     if state.ped ~= ped then
+        T.highlight()
         state.ped, state.bone, state.retryBone, state.nextProbe = ped, nil, nil, 0
         state.ray, state.sample = nil, nil
     end
@@ -102,6 +110,7 @@ local function run(state)
     while current == state do
         local ok, delay = pcall(tick, state, GetGameTimer())
         if not ok then
+            T.highlight()
             state.error = {kind='failure', problem=tostring(delay):sub(1, 180)}
             SendNUIMessage({type='target:frame', info=state.error})
             return
@@ -144,8 +153,6 @@ RegisterNUICallback('targetReady', function(_, cb)
     show(current)
     if current.error then SendNUIMessage({type='target:frame', info=current.error}) end
 end)
-
-if T.attach then T.attach(function() return current ~= nil end, function() toggle('off') end) end
 
 AddEventHandler('onClientResourceStop', function(name)
     if name == GetCurrentResourceName() then toggle('off') end

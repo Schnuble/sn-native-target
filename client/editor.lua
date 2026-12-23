@@ -14,7 +14,8 @@ local function feedback(state, result, ok)
         or Locale('result.' .. result)
     SendNUIMessage({
         type='target:edit', message=message, ok=ok == true,
-        clipboard=state.clip and state.clip.label or false, clipTint=state.clip and state.clip.tint
+        clipboard=state.clip and state.clip.label or false, clipTint=state.clip and state.clip.tint,
+        clipKind=state.clip and state.clip.kind
     })
 end
 

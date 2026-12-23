@@ -6,7 +6,7 @@ NativeTarget = {
     Config = {
         Command = 'raycast',
         Permission = false, -- open for local testing, or set an ACE such as 'raycast.use'
-        Accent = '#ff7777',
+        Highlight = true,     -- red in-world highlight on the current hit
         Distance = 150.0,     -- metres from the rendered camera
         Flags = -1,           -- all collision groups
         Options = 7,
@@ -28,8 +28,8 @@ NativeTarget = {
             tintUp = 'PERIOD',
             tintReset = 'MINUS',
             scan = 'U',
-            building = 'O',      -- check a door or window without removing it
-            swing = 'P',         -- move an unlocked door
+            building = 'O',      -- lock, unlock, release a door override or test a window
+            swing = 'P',         -- open or close an unlocked door
         },
         Tint = { Min = 0, Max = 7, Copy = true },
         BillboardRadius = 30.0,

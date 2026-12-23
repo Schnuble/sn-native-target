@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'sn-native-target'
 description 'Standalone VI:MP raycast inspector and local object editor'
-version '1.0.0'
+version '1.1.0'
 
 shared_scripts {
     'locales/locale.lua',
@@ -19,8 +19,10 @@ client_scripts {
     'client/billboards.lua',
     'client/variants.lua',
     'client/windows.lua',
-    'client/doors.lua',
     'client/entity.lua',
+    'client/doors.lua',
+    'client/cash.lua',
+    'client/highlight.lua',
     'client/probe.lua',
     'client/objects.lua',
     'client/editor.lua',
