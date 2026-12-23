@@ -1,3 +1,5 @@
+![Raycast — VI:MP standalone entity and door inspector](https://raw.githubusercontent.com/Schnuble/sn-native-target/main/docs/images/raycast.jpg)
+
 # Native Target
 
 A standalone, English raycast inspector for VI:MP. Aim at an object to see its type, model, coordinates, distance and available actions in a compact monochrome panel. The tester leaves the mouse and camera under your control.
@@ -35,7 +37,9 @@ Press **F7** or enter `/raycast`. The command also accepts `on` and `off`. If F7
 | Minus | Restore the saved tint. |
 | U | Toggle up to three nearby billboard matches. |
 
-To test placement, aim at a crate, press **Page Up**, point at the ground, then press **Page Down**. Aim at the copy and press **Delete** to remove it. Only props and vehicles can be pasted. Occupied vehicles and player peds are protected. Shortcuts pause when another UI has input focus.
+To test placement, aim at a prop and press **Page Up**. Its model name appears under **Clipboard**. Point at the ground and press **Page Down** to place a copy. Aim at the copy and press **Delete** to remove it. Only props and vehicles can be pasted. Occupied vehicles and player peds are protected. Shortcuts pause when another UI has input focus.
+
+![Raycast hitting a utility pole with its model in the clipboard and the paste shortcut available](https://raw.githubusercontent.com/Schnuble/sn-native-target/main/docs/images/prop-clipboard.png)
 
 ## Reading the panel
 
@@ -48,6 +52,8 @@ The current entity glows red on your client. Moving off the entity, pausing or c
 - **Origin XYZ** is the entity position. **Hit XYZ** is the point on the surface. Both use meters.
 - **Cash override** reads the amount stored on the targeted prop via `N_0xfaee8de190fd4a1a`. A confirmed zero displays as **$0**. **Not set** means there is no explicit amount. The game may still roll a payout on pickup. **Unknown** means a zero could not be verified. **Unavailable** indicates a missing or invalid read. **Looted** appears when the game reports that state for a relevant object. The tester never assigns cash or modifies balances.
 - **Door candidate** indicates a model match only. A **Door** requires the model guard, the native door check and a valid `VimpBuildingDoor` response. For a locked door, press **O** to unlock, then **P** to open. Aim at the moving door leaf again and press **P** to close. Press **O** again to release the override. The percentage is the signed open ratio. A closed door can still be unlocked.
+
+![A locked door highlighted in red with its door ID, model key and O shortcut to unlock it](https://raw.githubusercontent.com/Schnuble/sn-native-target/main/docs/images/door-inspector.png)
 
 ## Configuration and cleanup
 
