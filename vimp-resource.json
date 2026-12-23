@@ -16,5 +16,10 @@
     "props",
     "mapping"
   ],
-  "homepage": "https://github.com/Schnuble/sn-native-target"
+  "homepage": "https://github.com/Schnuble/sn-native-target",
+  "cover": "docs/images/raycast.jpg",
+  "screenshots": [
+    "docs/images/prop-clipboard.webp",
+    "docs/images/door-inspector.webp"
+  ]
 }
