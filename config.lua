@@ -5,7 +5,6 @@ NativeTarget = {
     Labels = function() return LocaleTable('ui') end,
     Config = {
         Command = 'raycast',
-        Permission = false, -- open for local testing, or set an ACE such as 'raycast.use'
         Highlight = true,     -- red in-world highlight on the current hit
         Distance = 150.0,     -- metres from the rendered camera
         Flags = -1,           -- all collision groups

@@ -7,10 +7,10 @@ A standalone, English raycast inspector for VI:MP. Aim at an object to see its t
 ## Install
 
 1. Place the resource in `resources/sn-native-target` with `fxmanifest.lua` at the top level.
-2. Review [config.lua](config.lua). The default `Permission = false` allows anyone to use the tool. Use it on a private development server or restrict access before starting.
+2. Review [config.lua](config.lua) and [config/permissions.lua](config/permissions.lua). The default `Raycast.enabled = false` disables the ACE check. Use it on a private development server or restrict access before starting.
 3. Add `ensure sn-native-target` to `server.cfg`. No framework, database, external UI or build step is required.
 
-For restricted access, set `Permission = 'raycast.use'` and grant the ACE to your test group. Replace `<license>` with the tester's license from the VI:MP server console.
+For restricted access, set `Raycast.enabled = true` in the server permission config and grant the configured ACE to your test group. Replace `<license>` with the tester's license from the VI:MP server console.
 
 ```cfg
 add_ace group.raycast raycast.use allow

@@ -4,9 +4,10 @@ local edits = { place=true, interact=true, building=true, swing=true, tintDown=t
 
 -- The standalone server uses connection IDs and the built-in ACE check only.
 local function permitted(src)
-    if cfg.Permission == false then return true end
-    return type(cfg.Permission) == 'string' and cfg.Permission ~= ''
-        and IsPlayerAceAllowed(src, cfg.Permission) == true
+    local rule = Config.Permissions.Raycast
+    if rule.enabled == false then return true end
+    return type(rule.permission) == 'string' and rule.permission ~= ''
+        and IsPlayerAceAllowed(src, rule.permission) == true
 end
 
 local function set(src, mode)

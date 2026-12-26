@@ -12,7 +12,7 @@ shared_scripts {
     'config.lua'
 }
 
-server_script 'server.lua'
+server_scripts { 'config/permissions.lua', 'server.lua' }
 
 client_scripts {
     'client/models.lua',

@@ -62,6 +62,12 @@ FreezeEntityPosition, SetEntityRotation = noop, noop
 dofile('locales/locale.lua')
 dofile('locales/en.lua')
 dofile('config.lua')
+local rights
+function exports(name, fn)
+    assert(name == 'GetGamePermissions')
+    rights = fn()
+end
+dofile('config/permissions.lua')
 dofile('server.lua')
 NativeTarget.Models = {[model]='prop_am_till_01a'}
 for _, module in ipairs({'variants','windows','entity','doors','cash','highlight','probe','objects','editor','main'}) do
@@ -69,6 +75,15 @@ for _, module in ipairs({'variants','windows','entity','doors','cash','highlight
 end
 
 local function key(action) commands['sn_raycast_' .. action]() end
+assert(rights.Raycast.enabled == false)
+rights.Raycast.enabled = true
+function IsPlayerAceAllowed(src, key)
+    assert(src == 1 and key == rights.Raycast.permission)
+    return false
+end
+commands.raycast(1, {'on'})
+assert(not messages['target:show'])
+rights.Raycast.enabled = false
 deliver(1, 'sn-native-target:toggle', 'on')
 assert(not messages['target:show'])
 key('toggle')
